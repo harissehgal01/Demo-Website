@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alacrity — AI Chatbots & Voice Agents for Appointment Businesses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;450;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ============ THEME TOKENS ============ */
+  :root {
+    --indigo:        #6C4FD6;
+    --indigo-bright: #8B6FE8;
+    --indigo-deep:   #45329C;
+    --neon:          #D9B872;
+    --neon-soft:     #C9A65C;
+    --ink:           #1A1226;
+
+    /* Dark theme (default) */
+    --bg:            #0E0B18;
+    --bg-2:          #150F25;
+    --surface:       #1A1330;
+    --surface-2:     #221A3D;
+    --border:        rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.14);
+    --text:          #EEEAF7;
+    --text-dim:      #A9A2C4;
+    --text-faint:    #726A93;
+    --neon-text:     #E3C583;
+    --hero-glow:     radial-gradient(60% 55% at 78% 30%, rgba(139,111,232,0.30), transparent 70%),
+                     radial-gradient(45% 45% at 20% 80%, rgba(217,184,114,0.10), transparent 70%);
+    --shadow:        0 30px 60px -20px rgba(0,0,0,0.7);
+    --shadow-card:   0 20px 40px -24px rgba(0,0,0,0.6);
+    --chat-bg:       #130E24;
+    --bubble-bot:    #261D42;
+    --bubble-user:   linear-gradient(135deg, var(--indigo), var(--indigo-bright));
+  }
+
+  html[data-theme="light"] {
+    --bg:            #F6F3EE;
+    --bg-2:          #FFFFFF;
+    --surface:       #FFFFFF;
+    --surface-2:     #F1ECF7;
+    --border:        rgba(40,25,70,0.10);
+    --border-strong: rgba(40,25,70,0.16);
+    --text:          #1E1533;
+    --text-dim:      #5C5273;
+    --text-faint:    #8E85A5;
+    --neon-text:     #8A6A1E;
+    --hero-glow:     radial-gradient(60% 55% at 78% 28%, rgba(108,79,214,0.14), transparent 70%),
+                     radial-gradient(45% 45% at 18% 82%, rgba(217,184,114,0.22), transparent 70%);
+    --shadow:        0 30px 60px -28px rgba(69,50,156,0.25);
+    --shadow-card:   0 18px 40px -26px rgba(69,50,156,0.18);
+    --chat-bg:       #FBF9FF;
+    --bubble-bot:    #F0EBF9;
+    --bubble-user:   linear-gradient(135deg, var(--indigo), var(--indigo-bright));
+  }
+
+  /* ============ BASE ============ */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    transition: background .5s ease, color .5s ease;
+  }
+  h1,h2,h3 { font-family: 'Space Grotesk', sans-serif; line-height: 1.08; letter-spacing: -0.02em; }
+  a { color: inherit; text-decoration: none; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+  section { position: relative; }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--neon-text);
+    margin-bottom: 18px;
+  }
+  .eyebrow::before {
+    content:""; width: 22px; height: 2px; background: var(--neon); border-radius: 2px;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-family: 'Space Grotesk', sans-serif; font-weight: 600;
+    font-size: 0.98rem; padding: 14px 26px; border-radius: 12px;
+    cursor: pointer; border: none; transition: transform .18s ease, box-shadow .25s ease, background .25s;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--neon); color: var(--ink);
+    box-shadow: 0 8px 30px -8px rgba(217,184,114,0.45);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 40px -8px rgba(217,184,114,0.6); }
+  .btn-ghost {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border-strong);
+  }
+  .btn-ghost:hover { border-color: var(--indigo-bright); color: var(--indigo-bright); transform: translateY(-2px); }
+
+  /* ============ NAV ============ */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px);
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 72px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk'; font-weight: 700; font-size: 1.22rem; letter-spacing: -0.02em; }
+  .logo-mark {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: linear-gradient(135deg, var(--indigo), var(--indigo-bright));
+    display: grid; place-items: center; position: relative;
+    box-shadow: 0 4px 16px -4px var(--indigo);
+  }
+  .logo-mark::after {
+    content:""; width: 9px; height: 9px; border-radius: 50%;
+    background: var(--neon); box-shadow: 0 0 10px var(--neon);
+  }
+  .nav-links { display: flex; align-items: center; gap: 30px; }
+  .nav-links a.link { font-size: 0.92rem; color: var(--text-dim); font-weight: 500; transition: color .2s; }
+  .nav-links a.link:hover { color: var(--text); }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+
+  .toggle {
+    width: 54px; height: 30px; border-radius: 20px; border: 1px solid var(--border-strong);
+    background: var(--surface-2); cursor: pointer; position: relative; transition: background .3s;
+    flex-shrink: 0;
+  }
+  .toggle-knob {
+    position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
+    background: var(--neon); display: grid; place-items: center;
+    transition: transform .3s cubic-bezier(.5,1.5,.5,1); font-size: 12px;
+  }
+  html[data-theme="light"] .toggle-knob { transform: translateX(24px); background: var(--indigo-bright); }
+
+  /* ============ HERO ============ */
+  .hero { padding: 76px 0 92px; }
+  .hero::before {
+    content:""; position: absolute; inset: 0; background: var(--hero-glow);
+    pointer-events: none; z-index: 0;
+  }
+  .hero-grid {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center;
+  }
+  .badge-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.82rem; font-weight: 500; color: var(--text-dim);
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 7px 14px; border-radius: 100px; margin-bottom: 26px;
+  }
+  .badge-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 8px var(--neon); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  .hero h1 { font-size: clamp(2.5rem, 5.2vw, 4rem); font-weight: 700; }
+  .hero h1 .hl { color: var(--indigo-bright); }
+  .hero h1 .neon-underline {
+    position: relative; white-space: nowrap;
+  }
+  .hero h1 .neon-underline::after {
+    content:""; position: absolute; left: 0; right: 0; bottom: 4px; height: 12px;
+    background: var(--neon); opacity: .85; z-index: -1; border-radius: 2px;
+  }
+  html[data-theme="light"] .hero h1 .neon-underline { color: #17172B; }
+  .hero p.sub { font-size: 1.14rem; color: var(--text-dim); margin: 26px 0 34px; max-width: 480px; }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; }
+  .hero-stats { display: flex; gap: 34px; margin-top: 44px; }
+  .stat .num { font-family: 'Space Grotesk'; font-size: 1.7rem; font-weight: 700; color: var(--text); }
+  .stat .num span { color: var(--neon-text); }
+  .stat .lbl { font-size: 0.82rem; color: var(--text-faint); margin-top: 2px; }
+
+  /* ============ CHATBOT WIDGET ============ */
+  .chat-shell { position: relative; }
+  .chat-shell::before {
+    content:""; position: absolute; inset: -30px; z-index: 0;
+    background: radial-gradient(circle at 50% 40%, rgba(110,92,255,0.35), transparent 65%);
+    filter: blur(30px);
+  }
+  .chat {
+    position: relative; z-index: 1;
+    background: var(--chat-bg); border: 1px solid var(--border-strong);
+    border-radius: 22px; overflow: hidden; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; height: 500px;
+  }
+  .chat-head {
+    display: flex; align-items: center; gap: 12px; padding: 16px 18px;
+    background: linear-gradient(135deg, var(--indigo-deep), var(--indigo));
+    color: #fff;
+  }
+  .chat-avatar {
+    width: 40px; height: 40px; border-radius: 11px; background: rgba(255,255,255,0.14);
+    display: grid; place-items: center; font-size: 20px; position: relative;
+  }
+  .chat-avatar .live { position: absolute; bottom: -1px; right: -1px; width: 12px; height: 12px; border-radius: 50%; background: var(--neon); border: 2px solid var(--indigo); }
+  .chat-head .name { font-family: 'Space Grotesk'; font-weight: 600; font-size: 0.98rem; }
+  .chat-head .status { font-size: 0.74rem; opacity: .8; }
+  .chat-head .badge { margin-left: auto; font-size: 0.66rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; background: var(--neon); color: var(--ink); padding: 4px 9px; border-radius: 6px; }
+
+  .chat-body {
+    flex: 1; overflow-y: auto; padding: 20px 18px; display: flex; flex-direction: column; gap: 12px;
+    scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent;
+  }
+  .chat-body::-webkit-scrollbar { width: 6px; }
+  .chat-body::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+  .msg { max-width: 82%; padding: 11px 15px; border-radius: 16px; font-size: 0.92rem; line-height: 1.45; animation: rise .35s ease; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px);} to {opacity:1; transform: none;} }
+  .msg.bot { background: var(--bubble-bot); color: var(--text); border-bottom-left-radius: 5px; align-self: flex-start; }
+  .msg.user { background: var(--bubble-user); color: #fff; border-bottom-right-radius: 5px; align-self: flex-end; }
+
+  .typing { display: flex; gap: 4px; padding: 14px 16px; background: var(--bubble-bot); border-radius: 16px; border-bottom-left-radius: 5px; align-self: flex-start; width: fit-content; }
+  .typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--text-faint); animation: bounce 1.3s infinite; }
+  .typing span:nth-child(2){ animation-delay:.2s } .typing span:nth-child(3){ animation-delay:.4s }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0);opacity:.5} 30%{transform:translateY(-5px);opacity:1} }
+
+  .quick-replies { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 18px 8px; }
+  .qr {
+    font-size: 0.82rem; font-weight: 500; padding: 8px 14px; border-radius: 100px;
+    background: transparent; border: 1px solid var(--indigo-bright); color: var(--indigo-bright);
+    cursor: pointer; transition: all .18s; animation: rise .3s ease;
+  }
+  .qr:hover { background: var(--indigo-bright); color: #fff; }
+  .chat-foot {
+    display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-top: 1px solid var(--border);
+  }
+  .chat-input {
+    flex: 1; background: var(--surface-2); border: 1px solid var(--border); border-radius: 100px;
+    padding: 11px 16px; color: var(--text-faint); font-size: 0.88rem; font-family: inherit; pointer-events: none;
+  }
+  .chat-send { width: 40px; height: 40px; border-radius: 50%; background: var(--neon); border: none; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; }
+
+  /* ============ MARQUEE / TRUST ============ */
+  .trust { padding: 30px 0 10px; border-top: 1px solid var(--border); }
+  .trust p { text-align: center; font-size: 0.78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 18px; }
+  .trust-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 40px; }
+  .trust-row span { font-family: 'Space Grotesk'; font-weight: 600; font-size: 1.05rem; color: var(--text-dim); opacity: .75; }
+
+  /* ============ GENERIC SECTION ============ */
+  .sec { padding: 100px 0; }
+  .sec-head { max-width: 640px; margin-bottom: 56px; }
+  .sec-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+  .sec-head h2 { font-size: clamp(2rem, 3.6vw, 2.8rem); font-weight: 700; }
+  .sec-head p { color: var(--text-dim); font-size: 1.08rem; margin-top: 16px; }
+
+  /* Problem strip */
+  .problem { background: var(--bg-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .problem-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+  .problem-card { text-align: center; padding: 10px; }
+  .problem-card .big { font-family: 'Space Grotesk'; font-size: 3rem; font-weight: 700; color: var(--indigo-bright); line-height: 1; }
+  .problem-card .big span { color: var(--neon-text); }
+  .problem-card p { color: var(--text-dim); margin-top: 12px; font-size: 0.98rem; }
+
+  /* Industries */
+  .ind-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+  .ind-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 30px 26px;
+    transition: transform .25s ease, border-color .25s; position: relative; overflow: hidden;
+  }
+  .ind-card:hover { transform: translateY(-5px); border-color: var(--indigo-bright); box-shadow: var(--shadow-card); }
+  .ind-card .ic { width: 52px; height: 52px; border-radius: 14px; background: var(--surface-2); display: grid; place-items: center; font-size: 26px; margin-bottom: 18px; border: 1px solid var(--border); }
+  .ind-card h3 { font-size: 1.18rem; font-weight: 600; margin-bottom: 8px; }
+  .ind-card p { color: var(--text-dim); font-size: 0.94rem; }
+  .ind-card::after { content:""; position:absolute; top:0; left:0; width:100%; height:3px; background: var(--neon); transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+  .ind-card:hover::after { transform: scaleX(1); }
+
+  /* How it works */
+  .how-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+  .flow { display: flex; flex-direction: column; gap: 0; }
+  .flow-step { display: flex; gap: 20px; position: relative; padding-bottom: 34px; }
+  .flow-step:last-child { padding-bottom: 0; }
+  .flow-step::before {
+    content:""; position: absolute; left: 23px; top: 50px; bottom: -4px; width: 2px;
+    background: linear-gradient(var(--indigo-bright), transparent); }
+  .flow-step:last-child::before { display: none; }
+  .flow-num {
+    width: 48px; height: 48px; border-radius: 14px; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--indigo), var(--indigo-bright)); color: #fff;
+    display: grid; place-items: center; font-family: 'Space Grotesk'; font-weight: 700; font-size: 1.1rem;
+    box-shadow: 0 8px 24px -8px var(--indigo);
+  }
+  .flow-step:nth-child(4) .flow-num { background: var(--neon); color: var(--ink); box-shadow: 0 8px 24px -8px var(--neon); }
+  .flow-txt h3 { font-size: 1.14rem; font-weight: 600; margin-bottom: 5px; }
+  .flow-txt p { color: var(--text-dim); font-size: 0.96rem; }
+
+  .benefits { display: grid; gap: 16px; }
+  .benefit { display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; }
+  .benefit .check { width: 26px; height: 26px; border-radius: 8px; background: var(--neon); color: var(--ink); display: grid; place-items: center; flex-shrink: 0; font-weight: 700; font-size: 15px; }
+  .benefit h4 { font-family: 'Space Grotesk'; font-size: 1.02rem; font-weight: 600; margin-bottom: 3px; }
+  .benefit p { color: var(--text-dim); font-size: 0.9rem; }
+
+  /* Onboarding */
+  .onboard { background: var(--bg-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .steps-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 22px; counter-reset: step; }
+  .step-card { position: relative; padding: 34px 24px 28px; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; }
+  .step-card .step-tag { font-family:'Space Grotesk'; font-size: 0.78rem; font-weight: 700; letter-spacing: .1em; color: var(--neon-text); }
+  .step-card .step-ic { font-size: 30px; margin: 14px 0 16px; }
+  .step-card h3 { font-size: 1.08rem; font-weight: 600; margin-bottom: 8px; }
+  .step-card p { color: var(--text-dim); font-size: 0.92rem; }
+  .step-card .arrow { position: absolute; right: -15px; top: 50%; transform: translateY(-50%); color: var(--indigo-bright); font-size: 20px; z-index: 2; }
+  .step-card:last-child .arrow { display: none; }
+
+  /* Testimonials */
+  .tst-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; }
+  .tst-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 30px 28px; display: flex; flex-direction: column; }
+  .tst-card .quote-mark { font-family: 'Space Grotesk'; font-size: 3rem; line-height: .6; color: var(--indigo-bright); opacity: .35; margin-bottom: 8px; }
+  .tst-card .stars { color: var(--neon-text); letter-spacing: 2px; margin-bottom: 14px; font-size: 0.95rem; }
+  .tst-card p.body { font-size: 0.98rem; color: var(--text); flex: 1; margin-bottom: 22px; }
+  .tst-who { display: flex; align-items: center; gap: 12px; }
+  .tst-who .ava { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--indigo), var(--indigo-bright)); display: grid; place-items: center; color: #fff; font-family: 'Space Grotesk'; font-weight: 600; }
+  .tst-who .n { font-weight: 600; font-size: 0.95rem; }
+  .tst-who .r { font-size: 0.82rem; color: var(--text-faint); }
+
+  /* Final CTA */
+  .cta-sec { padding: 110px 0; }
+  .cta-box {
+    position: relative; overflow: hidden; text-align: center;
+    background: linear-gradient(135deg, var(--indigo-deep), var(--indigo)); border-radius: 30px;
+    padding: 72px 40px; box-shadow: var(--shadow);
+  }
+  .cta-box::before { content:""; position: absolute; top: -60%; right: -10%; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(217,184,114,0.35), transparent 60%); filter: blur(30px); }
+  .cta-box h2 { position: relative; font-size: clamp(2rem, 4vw, 3rem); color: #fff; font-weight: 700; }
+  .cta-box p { position: relative; color: rgba(255,255,255,0.85); font-size: 1.14rem; margin: 18px auto 34px; max-width: 500px; }
+  .cta-box .hero-cta { position: relative; justify-content: center; }
+  .cta-box .btn-ghost { color: #fff; border-color: rgba(255,255,255,0.3); }
+  .cta-box .btn-ghost:hover { border-color: #fff; color: #fff; }
+
+  /* Footer */
+  footer { padding: 54px 0 40px; border-top: 1px solid var(--border); }
+  .foot-grid { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+  .foot-grid p { color: var(--text-faint); font-size: 0.9rem; }
+  .foot-links { display: flex; gap: 26px; }
+  .foot-links a { color: var(--text-dim); font-size: 0.9rem; transition: color .2s; }
+  .foot-links a:hover { color: var(--neon-text); }
+
+  .reveal { opacity: 0; transform: translateY(26px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 900px) {
+    .hero-grid, .how-grid { grid-template-columns: 1fr; gap: 44px; }
+    .chat { height: 460px; }
+    .ind-grid, .problem-grid, .tst-grid { grid-template-columns: 1fr; }
+    .steps-grid { grid-template-columns: 1fr 1fr; }
+    .step-card .arrow { display: none; }
+    .nav-links .link { display: none; }
+    .hero-stats { gap: 22px; }
+  }
+  @media (max-width: 540px) {
+    .wrap { padding: 0 20px; }
+    .steps-grid { grid-template-columns: 1fr; }
+    .hero-cta { flex-direction: column; }
+    .hero-cta .btn { width: 100%; justify-content: center; }
+    .hero-stats { flex-wrap: wrap; }
+    .cta-box { padding: 50px 26px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="wrap nav-inner">
+    <div class="logo">
+      <div class="logo-mark"></div>
+      Alacrity
+    </div>
+    <div class="nav-links">
+      <a class="link" href="#industries">Industries</a>
+      <a class="link" href="#how">How it works</a>
+      <a class="link" href="#onboarding">Onboarding</a>
+      <a class="link" href="#testimonials">Reviews</a>
+    </div>
+    <div class="nav-right">
+      <div class="toggle" id="themeToggle" role="button" aria-label="Toggle dark mode" tabindex="0">
+        <div class="toggle-knob" id="knob">🌙</div>
+      </div>
+      <a href="#cta" class="btn btn-primary" style="padding:11px 20px;font-size:.9rem;">Book a demo</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="badge-pill"><span class="dot"></span> AI receptionists that never miss a call</span>
+      <h1>Turn missed calls into <span class="neon-underline">booked</span> appointments <span class="hl">— automatically.</span></h1>
+      <p class="sub">I build AI chatbots and voice agents that answer, qualify, and book clients for salons, clinics, dentists and every appointment-driven business. 24/7. No hold music. No lost revenue.</p>
+      <div class="hero-cta">
+        <a href="#cta" class="btn btn-primary">Get your AI agent →</a>
+        <a href="#how" class="btn btn-ghost">See how it works</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="num"><span>24/7</span></div><div class="lbl">Always answering</div></div>
+        <div class="stat"><div class="num">&lt;<span>2s</span></div><div class="lbl">Response time</div></div>
+        <div class="stat"><div class="num"><span>40%</span>+</div><div class="lbl">More bookings captured</div></div>
+      </div>
+    </div>
+
+    <!-- CHATBOT -->
+    <div class="chat-shell">
+      <div class="chat">
+        <div class="chat-head">
+          <div class="chat-avatar">💬<span class="live"></span></div>
+          <div>
+            <div class="name">Ava — Salon Assistant</div>
+            <div class="status">Online · replies instantly</div>
+          </div>
+          <div class="badge">Live demo</div>
+        </div>
+        <div class="chat-body" id="chatBody"></div>
+        <div class="quick-replies" id="quickReplies"></div>
+        <div class="chat-foot">
+          <div class="chat-input">Type a message…</div>
+          <button class="chat-send" aria-label="send">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1226" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== TRUST ===== -->
+<section class="trust">
+  <div class="wrap">
+    <p>Built for appointment-driven businesses</p>
+    <div class="trust-row">
+      <span>💇 Salons</span><span>🦷 Dentists</span><span>🩺 Clinics</span><span>💆 Spas</span><span>⚖️ Law Firms</span><span>🏋️ Studios</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PROBLEM ===== -->
+<section class="sec problem">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow">The hidden leak</span>
+      <h2>Every missed call is a client walking to your competitor</h2>
+      <p>Front desks are busy, phones ring after hours, and DMs sit unread. That's revenue leaving quietly — before you even know it happened.</p>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-card reveal"><div class="big"><span>1</span>/3</div><p>of calls to local service businesses go unanswered during busy hours.</p></div>
+      <div class="problem-card reveal"><div class="big">62<span>%</span></div><p>of callers who reach voicemail never call back — they just book elsewhere.</p></div>
+      <div class="problem-card reveal"><div class="big">$0</div><p>is what an unanswered enquiry is worth. An AI agent turns it into a booking.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== INDUSTRIES ===== -->
+<section class="sec" id="industries">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Who it's for</span>
+      <h2>Perfect for any business that runs on appointments</h2>
+      <p>If your customers book time with you, an AI agent pays for itself. Here's where it shines brightest.</p>
+    </div>
+    <div class="ind-grid">
+      <div class="ind-card reveal"><div class="ic">💇</div><h3>Salons & Barbers</h3><p>Book cuts, colours and treatments while your chairs stay full and your team stays focused.</p></div>
+      <div class="ind-card reveal"><div class="ic">🦷</div><h3>Dental Clinics</h3><p>Handle new-patient enquiries, reschedules and reminders without tying up your front desk.</p></div>
+      <div class="ind-card reveal"><div class="ic">💆</div><h3>Spas & Wellness</h3><p>Answer service questions and secure bookings 24/7 — even while the studio sleeps.</p></div>
+      <div class="ind-card reveal"><div class="ic">🩺</div><h3>Medical & Aesthetic</h3><p>Screen enquiries, share prep info and route urgent cases with a calm, professional voice.</p></div>
+      <div class="ind-card reveal"><div class="ic">🏋️</div><h3>Gyms & Studios</h3><p>Turn class questions into trial sign-ups and memberships, automatically and instantly.</p></div>
+      <div class="ind-card reveal"><div class="ic">⚖️</div><h3>Consultants & Firms</h3><p>Qualify leads and book discovery calls so you only spend time on the right clients.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HOW IT WORKS ===== -->
+<section class="sec" id="how" style="background:var(--bg-2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">How it works</span>
+      <h2>From ringing phone to booked slot — in seconds</h2>
+      <p>Your AI agent picks up every call and chat, understands what the customer wants, and books them straight into your calendar.</p>
+    </div>
+    <div class="how-grid">
+      <div class="flow">
+        <div class="flow-step reveal"><div class="flow-num">1</div><div class="flow-txt"><h3>Customer reaches out</h3><p>A call, a website chat or a DM comes in — day or night, holiday or 2am.</p></div></div>
+        <div class="flow-step reveal"><div class="flow-num">2</div><div class="flow-txt"><h3>AI understands the request</h3><p>It greets them by name, answers questions, and figures out the service they need.</p></div></div>
+        <div class="flow-step reveal"><div class="flow-num">3</div><div class="flow-txt"><h3>Checks your live availability</h3><p>The agent reads your real calendar and offers open slots — no double-bookings.</p></div></div>
+        <div class="flow-step reveal"><div class="flow-num">4</div><div class="flow-txt"><h3>Books it & notifies you</h3><p>The appointment lands in your calendar and you get an instant summary. Done.</p></div></div>
+      </div>
+      <div class="benefits">
+        <div class="benefit reveal"><div class="check">✓</div><div><h4>Never miss revenue again</h4><p>Every enquiry is captured, even outside opening hours.</p></div></div>
+        <div class="benefit reveal"><div class="check">✓</div><div><h4>Free up your front desk</h4><p>Your team stops juggling phones and focuses on clients in the room.</p></div></div>
+        <div class="benefit reveal"><div class="check">✓</div><div><h4>Sounds human, stays on-brand</h4><p>A calm, professional voice tuned to how your business speaks.</p></div></div>
+        <div class="benefit reveal"><div class="check">✓</div><div><h4>Fewer no-shows</h4><p>Automatic confirmations and reminders keep your calendar tight.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ONBOARDING ===== -->
+<section class="sec onboard" id="onboarding">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow">Getting started</span>
+      <h2>Live in days, not months</h2>
+      <p>A simple, hands-off onboarding. You share the details once — I handle the build, testing and launch.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card reveal"><span class="step-tag">STEP 01</span><div class="step-ic">📞</div><h3>Discovery call</h3><p>We map your services, hours, FAQs and how you want the agent to sound.</p><span class="arrow">→</span></div>
+      <div class="step-card reveal"><span class="step-tag">STEP 02</span><div class="step-ic">🛠️</div><h3>Build & train</h3><p>I create your custom agent, connect your calendar and train it on your business.</p><span class="arrow">→</span></div>
+      <div class="step-card reveal"><span class="step-tag">STEP 03</span><div class="step-ic">🧪</div><h3>Test & refine</h3><p>We run real scenarios together and fine-tune every response until it's perfect.</p><span class="arrow">→</span></div>
+      <div class="step-card reveal"><span class="step-tag">STEP 04</span><div class="step-ic">🚀</div><h3>Launch & support</h3><p>Your agent goes live. I monitor, optimise and stay on call for anything you need.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TESTIMONIALS ===== -->
+<section class="sec" id="testimonials">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow">Client results</span>
+      <h2>What business owners are saying</h2>
+      <p>Real feedback from the people who now sleep easier knowing every call is answered.</p>
+    </div>
+    <div class="tst-grid">
+      <div class="tst-card reveal">
+        <div class="quote-mark">"</div><div class="stars">★★★★★</div>
+        <p class="body">We were losing bookings every evening after we closed. The AI agent caught 30+ appointments in the first month alone. It genuinely paid for itself in two weeks.</p>
+        <div class="tst-who"><div class="ava">SR</div><div><div class="n">Sara Rahman</div><div class="r">Owner · Bloom Hair Studio</div></div></div>
+      </div>
+      <div class="tst-card reveal">
+        <div class="quote-mark">"</div><div class="stars">★★★★★</div>
+        <p class="body">Our front desk was drowning in phone calls. Now the AI handles new-patient enquiries and reschedules, and the team can finally focus on patients. Total game-changer.</p>
+        <div class="tst-who"><div class="ava">DK</div><div><div class="n">Dr. Kamran Ali</div><div class="r">Bright Smile Dental</div></div></div>
+      </div>
+      <div class="tst-card reveal">
+        <div class="quote-mark">"</div><div class="stars">★★★★★</div>
+        <p class="body">It sounds so natural that clients don't realise it's AI. Setup was effortless — I gave the details once and it was live in a few days. Highly recommend Alacrity.</p>
+        <div class="tst-who"><div class="ava">MJ</div><div><div class="n">Maria Jensen</div><div class="r">Serenity Day Spa</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FINAL CTA ===== -->
+<section class="cta-sec" id="cta">
+  <div class="wrap">
+    <div class="cta-box reveal">
+      <h2>Stop losing bookings to a ringing phone.</h2>
+      <p>Let's build an AI agent that answers, qualifies and books — so you can focus on the clients in front of you.</p>
+      <div class="hero-cta">
+        <a href="#" class="btn btn-primary">Book your free demo →</a>
+        <a href="#" class="btn btn-ghost">See pricing</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="wrap foot-grid">
+    <div class="logo"><div class="logo-mark"></div> Alacrity</div>
+    <div class="foot-links">
+      <a href="#industries">Industries</a>
+      <a href="#how">How it works</a>
+      <a href="#onboarding">Onboarding</a>
+      <a href="#cta">Book a demo</a>
+    </div>
+    <p>© 2026 Alacrity Designs. AI agents for appointment businesses.</p>
+  </div>
+</footer>
+
+<script>
+  /* ===== THEME TOGGLE ===== */
+  const html = document.documentElement;
+  const toggle = document.getElementById('themeToggle');
+  const knob = document.getElementById('knob');
+  function setTheme(t){
+    html.setAttribute('data-theme', t);
+    knob.textContent = t === 'dark' ? '🌙' : '☀️';
+  }
+  toggle.addEventListener('click', () => {
+    setTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+  toggle.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle.click(); }});
+
+  /* ===== INTERACTIVE CHATBOT DEMO ===== */
+  const body = document.getElementById('chatBody');
+  const qrWrap = document.getElementById('quickReplies');
+
+  const flow = {
+    start: {
+      bot: ["Hi there! 👋 I'm Ava, the assistant for Bloom Hair Studio. How can I help you today?"],
+      replies: [
+        { text: "Book an appointment", go: "book" },
+        { text: "What are your prices?", go: "price" },
+        { text: "Are you open now?", go: "hours" }
+      ]
+    },
+    book: {
+      bot: ["Wonderful! I'd love to get you booked in. ✨ What service are you after?"],
+      replies: [
+        { text: "Haircut & style", go: "slot" },
+        { text: "Colour / highlights", go: "slot" },
+        { text: "Just a trim", go: "slot" }
+      ]
+    },
+    slot: {
+      bot: ["Great choice! I have these openings this week:", "• Thursday 2:00 PM\n• Friday 11:30 AM\n• Saturday 4:00 PM"],
+      replies: [
+        { text: "Friday 11:30 works!", go: "confirm" },
+        { text: "Saturday 4:00 PM", go: "confirm" }
+      ]
+    },
+    confirm: {
+      bot: ["Perfect — you're booked! ✅ I've added it to the calendar and sent a confirmation. See you soon! 💇", "This is exactly how your customers would book, 24/7 — no staff needed."],
+      replies: [ { text: "↺ Try again", go: "start" } ]
+    },
+    price: {
+      bot: ["Here's a quick look 💷", "• Cut & style — from $45\n• Colour — from $90\n• Trim — from $25", "Want me to book one of these in for you?"],
+      replies: [
+        { text: "Yes, book me in", go: "book" },
+        { text: "Are you open now?", go: "hours" }
+      ]
+    },
+    hours: {
+      bot: ["We're open Tue–Sat, 9 AM to 7 PM. 🕘 And I'm here around the clock to take your booking whenever suits you."],
+      replies: [
+        { text: "Book an appointment", go: "book" },
+        { text: "↺ Start over", go: "start" }
+      ]
+    }
+  };
+
+  function addMsg(text, who){
+    const el = document.createElement('div');
+    el.className = 'msg ' + who;
+    el.style.whiteSpace = 'pre-line';
+    el.textContent = text;
+    body.appendChild(el);
+    body.scrollTop = body.scrollHeight;
+  }
+
+  function showTyping(){
+    const t = document.createElement('div');
+    t.className = 'typing'; t.id = 'typing';
+    t.innerHTML = '<span></span><span></span><span></span>';
+    body.appendChild(t);
+    body.scrollTop = body.scrollHeight;
+  }
+  function hideTyping(){ const t = document.getElementById('typing'); if(t) t.remove(); }
+
+  function renderReplies(replies){
+    qrWrap.innerHTML = '';
+    replies.forEach(r => {
+      const b = document.createElement('button');
+      b.className = 'qr'; b.textContent = r.text;
+      b.onclick = () => { pickReply(r); };
+      qrWrap.appendChild(b);
+    });
+  }
+
+  async function botSequence(node){
+    qrWrap.innerHTML = '';
+    for(const line of node.bot){
+      showTyping();
+      await wait(750 + Math.min(line.length * 12, 900));
+      hideTyping();
+      addMsg(line, 'bot');
+      await wait(220);
+    }
+    renderReplies(node.replies);
+  }
+
+  function pickReply(r){
+    addMsg(r.text, 'user');
+    qrWrap.innerHTML = '';
+    setTimeout(() => botSequence(flow[r.go]), 380);
+  }
+
+  const wait = ms => new Promise(res => setTimeout(res, ms));
+
+  // Kick off demo when hero chat scrolls into view (or immediately)
+  let started = false;
+  function startChat(){ if(started) return; started = true; botSequence(flow.start); }
+  const chatEl = document.querySelector('.chat');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{ if(e.isIntersecting){ startChat(); io.disconnect(); }});
+  }, { threshold: 0.4 });
+  io.observe(chatEl);
+
+  /* ===== SCROLL REVEAL ===== */
+  const revealIO = new IntersectionObserver((entries)=>{
+    entries.forEach((e,i)=>{
+      if(e.isIntersecting){
+        e.target.style.transitionDelay = (Math.min(i,4)*0.06)+'s';
+        e.target.classList.add('in');
+        revealIO.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => revealIO.observe(el));
+</script>
+</body>
+</html>
